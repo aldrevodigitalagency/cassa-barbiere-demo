@@ -116,8 +116,8 @@ svg.i{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .c-cash{background:linear-gradient(#dcb671,#c4964a);color:#1d1405;border:0}.c-pos{background:var(--ivory);color:#14282b}
 .pay button:disabled{background:rgba(255,255,255,.08);color:#b5bfbe;cursor:not-allowed}
 .tbar{display:none}
-/* Telefono: del conto resta solo una barra; si apre toccandola, così i servizi si vedono */
-@media(max-width:699px){
+/* Telefono e schermi bassi: del conto resta solo una barra; si apre toccandola, così i servizi si vedono */
+@media(max-width:699px),(max-height:619px){
 #top{position:static}
 .till{padding-bottom:76px}.till.empty{padding-bottom:0}.till.empty .tick{display:none}
 .tick{padding:6px 12px;box-shadow:none}.tick:not(.open)>:not(.tbar){display:none}
@@ -207,23 +207,21 @@ dialog .main{min-height:54px;font-size:17px}
 @media(min-width:560px){dialog{margin:auto;border-radius:14px}.svc{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:700px){
 #main{padding:28px 24px calc(var(--nav) + 32px)}
-.till,.till.empty{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:0;align-items:start}
 .svc{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .svc button{min-height:166px}
-.tick{position:sticky;top:98px;bottom:auto;border-radius:12px;padding:20px;gap:14px;min-height:472px;grid-template-rows:1fr;align-content:end;background:radial-gradient(120% 90% at 85% 0,var(--deep2),var(--deep) 65%)}
-.tick>.lines,.tick>p{align-self:start}
-.tick .lines{max-height:calc(100dvh - 500px);min-height:120px}
-.pay button{min-height:70px;padding:8px}
 .cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start}
 .plate{padding:26px}.seg{max-width:420px}
 .set{columns:2;column-gap:44px;margin-top:-26px}.set section{break-inside:avoid}.set section:first-child{padding-top:26px}}
 @media(max-width:459px){.cliadd{width:100%}}
-/* Con l'invito a installare il conto si accorcia, così Contanti e POS restano visibili */
-@media(min-width:1000px){#installa~* .tick,#installa~.tick{min-height:min(640px,calc(100dvh - 214px))}}
-/* Schermi bassi (telefono girato): niente pannelli fissi alti */
-@media(min-width:700px) and (max-height:560px){#top{position:static}.tick{position:static;min-height:0}.tick .lines{max-height:none;min-height:0}}
+/* Tablet: conto a lato dei servizi */
+@media(min-width:700px) and (min-height:620px){
+.till,.till.empty{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:0;align-items:start}
+.tick{position:sticky;top:98px;bottom:auto;border-radius:12px;padding:20px;gap:14px;min-height:472px;grid-template-rows:1fr;align-content:end;background:radial-gradient(120% 90% at 85% 0,var(--deep2),var(--deep) 65%)}
+.tick>.lines,.tick>p{align-self:start}
+.tick .lines{max-height:calc(100dvh - 500px);min-height:120px}
+.pay button{min-height:70px;padding:8px}}
 /* Tablet orizzontale: menu a sinistra */
-@media(min-width:1000px){
+@media(min-width:1000px) and (min-height:620px){
 :root{--nav:0px}
 body{display:grid;grid-template-columns:224px minmax(0,1fr);grid-template-rows:auto 1fr}
 #top{grid-area:1/1;height:min-content;flex-direction:column;align-items:flex-start;padding:28px 20px 0;z-index:7;background:none;border:0;gap:16px}
@@ -235,7 +233,10 @@ body{display:grid;grid-template-columns:224px minmax(0,1fr);grid-template-rows:a
 #nav button.gear{display:flex}#nav button[data-v=settings]{margin-top:auto}
 #main{grid-area:1/2/3/3;width:100%;padding:28px 36px 40px;margin:0}
 .till,.till.empty{grid-template-columns:minmax(0,1fr) 350px;gap:24px}
-.tick{top:28px;min-height:min(640px,calc(100dvh - 116px))}#toast{left:260px;right:28px;top:12px;margin-inline:auto 0}}
+.tick{top:28px;min-height:min(640px,calc(100dvh - 116px))}.tick .lines{max-height:calc(100dvh - 400px)}
+/* Con l'invito a installare il conto si accorcia, così Contanti e POS restano visibili */
+#installa~.till .tick{min-height:min(640px,calc(100dvh - 214px))}#installa~.till .lines{max-height:calc(100dvh - 498px)}
+#toast{left:260px;right:28px;top:12px;margin-inline:auto 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
