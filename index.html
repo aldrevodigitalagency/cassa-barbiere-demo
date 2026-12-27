@@ -115,7 +115,16 @@ svg.i{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .pay button{min-height:58px;font-size:18px;border-radius:8px;border:0}
 .c-cash{background:linear-gradient(#dcb671,#c4964a);color:#1d1405;border:0}.c-pos{background:var(--ivory);color:#14282b}
 .pay button:disabled{background:rgba(255,255,255,.08);color:#b5bfbe;cursor:not-allowed}
-.till{padding-bottom:300px}.till.empty{padding-bottom:130px}
+.tbar{display:none}
+/* Telefono: del conto resta solo una barra; si apre toccandola, così i servizi si vedono */
+@media(max-width:699px){
+#top{position:static}
+.till{padding-bottom:76px}.till.empty{padding-bottom:0}.till.empty .tick{display:none}
+.tick{padding:6px 12px;box-shadow:none}.tick:not(.open)>:not(.tbar){display:none}
+.tick.open{padding-bottom:12px;max-height:calc(100dvh - var(--nav) - 12px);overflow-y:auto}
+.tbar{display:flex;justify-content:space-between;width:100%;min-height:46px;padding:0 0 0 4px;border:0;background:none;color:#fff;font-size:17px}
+.tbar .go{background:var(--gold);color:#1d1405;border-radius:8px;padding:0 16px;min-height:46px;display:grid;place-items:center}
+.tick.open .tbar .go{background:none;color:#fff;border:1px solid rgba(255,255,255,.35);font-size:15px}}
 
 /* Riepiloghi */
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px;background:var(--card)}
@@ -211,6 +220,8 @@ dialog .main{min-height:54px;font-size:17px}
 @media(max-width:459px){.cliadd{width:100%}}
 /* Con l'invito a installare il conto si accorcia, così Contanti e POS restano visibili */
 @media(min-width:1000px){#installa~* .tick,#installa~.tick{min-height:min(640px,calc(100dvh - 214px))}}
+/* Schermi bassi (telefono girato): niente pannelli fissi alti */
+@media(min-width:700px) and (max-height:560px){#top{position:static}.tick{position:static;min-height:0}.tick .lines{max-height:none;min-height:0}}
 /* Tablet orizzontale: menu a sinistra */
 @media(min-width:1000px){
 :root{--nav:0px}
@@ -3043,10 +3054,12 @@ const group = (a, key, val) => { const m = new Map(); a.forEach(x => m.set(key(x
 
 const V = {
   till() {
+    if (!tk().items.length) U.tick = false;
     const T0 = tk(), n = T0.items.length, tot = ticketTotal(), c = T0.cid && cli(T0.cid);
     const qty = id => sum(T0.items.filter(i => i.sid === id), i => i.q);
     return `<div class="till ${n ? '' : 'empty'}"><div class="svc">${D.set.services.map(s => { const q = qty(s.id); return `<button data-a="addSvc" data-id="${s.id}" class="${q ? 'on' : ''}">${art(s.icon)}<span>${esc(svcName(s.name))}</span><b class="num">${money(s.price)}</b>${q ? `<span class="q">${q}</span>` : ''}</button>`; }).join('')}<button class="oth" data-a="other">${art('coins')}<span>${t('other')}</span></button></div>
-    <section class="tick" aria-label="${t('ticket')}">
+    <section class="tick ${U.tick && n ? 'open' : ''}" aria-label="${t('ticket')}">
+      ${n ? `<button class="tbar" data-a="tick" aria-expanded="${!!U.tick}"><span>${t('ticket')} (${sum(T0.items, i => i.q)})</span><span class="go num">${U.tick ? t('close') : `${t('charge')} ${money(tot)}`}</span></button>` : ''}
       ${n ? `<ul class="lines">${T0.items.map((i, x) => `<li><span class="grow">${esc(svcName(i.n))}</span><b class="num">${money(i.p * i.q)}</b><button data-a="qty" data-i="${x}" data-n="-1" aria-label="− ${esc(svcName(i.n))}">−</button><span class="num">${i.q}</span><button data-a="qty" data-i="${x}" data-n="1" aria-label="+ ${esc(svcName(i.n))}">+</button></li>`).join('')}</ul>
       <div class="row wrap opt"><button data-a="disc">${t('discount')}${T0.disc ? ` −${money(T0.disc)}` : ''}</button>${D.set.useCli ? `<button data-a="pickCli">${esc(c ? c.name : t('addClient'))}</button>` : ''}<button data-a="clear">${t('clear')}</button></div>
       <div class="row sp"><span>${t('total')}</span><span class="tot num">${money(tot)}</span></div>` : `<p class="soft">${t('emptyTicket')}</p>`}
@@ -3216,6 +3229,7 @@ const A = {
     if (i) i.q++; else tk().items.push({ sid: s.id, n: s.name, p: s.price, q: 1 });
     saveTicket(); render();
   },
+  tick() { U.tick = !U.tick; render(); $('.tbar')?.focus({ preventScroll: true }); },
   qty(d) { const i = tk().items[d.i]; i.q += +d.n; if (i.q < 1) tk().items.splice(d.i, 1); if (!tk().items.length) D.ticket = emptyTicket(); saveTicket(); render(); },
   clear() { const old = tk(); kv('ticket', emptyTicket()); render(); toast(t('deleted'), () => { kv('ticket', old); render(); }); },
   other() { open(t('other'), `${field(t('amount'), amountInput('amount'))}${field(t('description'), `<input name="n" id="o-n" maxlength="60" placeholder="${t('other')}">`)}<button class="main">${t('add')}</button>`, 'other'); $('#f-amount').focus(); },
@@ -3359,6 +3373,7 @@ const F = {
 };
 
 /* ---------- Eventi ---------- */
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && U.tick && !$('dialog[open]')) A.tick(); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset); });
 document.addEventListener('submit', e => { e.preventDefault(); F[e.target.dataset.f]?.(Object.fromEntries(new FormData(e.target))); });
 sheet.addEventListener('cancel', e => { if ($('#w-name')) e.preventDefault(); });
