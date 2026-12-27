@@ -1,7 +1,7 @@
 // Fa funzionare la demo anche senza internet. Se cambi l'elenco dei file, aumenta il numero di versione.
 const PREFIX = 'cassa-barbiere-demo:' + self.registration.scope + ':';
-const CACHE = PREFIX + '1';
-const FILES = ['./', 'index.html', 'manifest.json', 'icone/icona-180.png', 'icone/icona-192.png', 'icone/icona-512.png'];
+const CACHE = PREFIX + '2';
+const FILES = ['./', 'index.html', 'installa.js', 'manifest.json', 'icone/icona-180.png', 'icone/icona-192.png', 'icone/icona-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith(PREFIX) && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
