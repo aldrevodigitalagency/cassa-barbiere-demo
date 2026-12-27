@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aggiorna Cassa demo</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;padding:28px 20px;max-width:34rem;font:400 17px/1.5 system-ui,sans-serif;background:light-dark(#fff,#111416);color:light-dark(#15191b,#f0f1ef)}
+h1{font-size:25px;line-height:1.25;margin:0 0 12px}
+#apri{display:block;margin:22px 0;padding:15px;border-radius:8px;background:#0b5a60;color:#fff;font-weight:600;text-align:center;text-decoration:none}
+#apri[hidden]{display:none}
+#apri:focus-visible{outline:3px solid #cda35a;outline-offset:3px}
+#info{font-size:15px;color:light-dark(#596267,#a2abaf)}
+</style>
+</head>
+<body>
+<main>
+<h1 id="titolo" role="status">Aggiornamento in corso…</h1>
+<p id="testo">Cancello dal dispositivo la copia vecchia della demo.</p>
+<a id="apri" href="./" hidden>Apri la demo aggiornata</a>
+<p id="info"></p>
+</main>
+<script>
+// Toglie solo la copia salvata della demo e il suo service worker. I dati inseriti restano.
+(async () => {
+  const $ = id => document.getElementById(id), dir = new URL('./', location.href).href;
+  const say = (a, b) => { $('titolo').textContent = a; $('testo').textContent = b; };
+  let had = 'nessuna';
+  try {
+    if (window.caches) for (const k of await caches.keys()) if (k.startsWith('cassa-barbiere-demo:' + dir)) { had = k.split(':').pop(); await caches.delete(k); }
+    if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === dir) await r.unregister();
+    try { localStorage.removeItem('cassa-demo-installa'); } catch { /* archivio non disponibile */ }
+    const get = f => fetch(f, { cache: 'reload' }).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.text(); });
+    const [sw] = await Promise.all([get('sw.js'), get('./'), get('installa.js'), get('manifest.json')]);
+    const now = (sw.match(/PREFIX \+ '(\d+)'/) || [])[1] || '?';
+    say('Demo aggiornata alla versione ' + now, 'In alto, sotto “Versione demo con dati di esempio”, ora trovi il riquadro “Installa Cassa demo”.');
+    $('apri').hidden = false;
+    $('info').textContent = 'Copia trovata sul dispositivo: ' + (had === 'nessuna' ? had : 'versione ' + had) + '. Aperta ' + (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'dall’icona' : 'dal browser') + '.';
+  } catch (e) {
+    say('Aggiornamento non riuscito', 'Controlla la connessione a internet e ricarica questa pagina.');
+    $('info').textContent = 'Dettaglio: ' + e.message;
+  }
+})();
+</script>
+</body>
+</html>
