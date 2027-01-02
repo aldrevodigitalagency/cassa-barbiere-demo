@@ -249,6 +249,9 @@ body{height:auto;min-height:100dvh;display:grid;grid-template-columns:224px minm
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* schermi */
+html{scrollbar-width:auto}body *{scrollbar-width:thin}
+@media(max-width:900px){.voglio b{display:grid;text-align:left;line-height:1.2}.voglio i{display:block!important;font-size:11px;font-weight:500}}
+@media(max-width:560px){.voglio{padding-inline:9px}.voglio svg{display:none}.voglio b{text-align:center}}
 .list>li>button{gap:12px}.list>li>button>.row:first-child{flex:1 1 0;min-width:0}.list>li>button>.row:first-child>span:not(.num):not(.cat){min-width:0;overflow-wrap:anywhere}.list .num.soft{flex:none}.list>li>button>:last-child{flex:none}
 @media(max-width:1250px){.list>li>button>.row:last-child:not(:first-child){flex-direction:column-reverse;align-items:flex-end;gap:2px}}
 @media(max-width:400px){#demo{gap:8px 6px}#demo .aldrevo span,#demo .voglio svg{display:none}#demo .aldrevo{padding-inline:4px}#demo button,#demo .voglio{padding-inline:9px;font-size:13.5px}#demo .voglio{margin-left:auto}#l-prefix{padding-inline:6px}}@media(max-width:340px){#demo .aldrevo img{width:80px;height:18px}#demo button,#demo .voglio{padding-inline:7px;font-size:13px}}
