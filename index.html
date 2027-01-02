@@ -3064,7 +3064,7 @@ const cli = id => D.cli.find(c => c.id === id);
 const picker = (unit, val, target) => {
   const label = unit === 'day' ? longDay(val) : unit === 'month' ? fmt(val, { month: 'long', year: 'numeric' }) : val.slice(0, 4);
   const native = unit === 'year' ? '' : `<input type="date" id="pick-${target}" data-pick="${target}" value="${val}" aria-label="${t('date')}">`;
-  return `<div class="pick"><button data-a="move" data-t="${target}" data-u="${unit}" data-n="-1" aria-label="${t('prev')}">${ic('left')}</button><div class="lab"><span>${esc(label)}</span>${native}</div><button data-a="move" data-t="${target}" data-u="${unit}" data-n="1" aria-label="${t('next')}">${ic('right')}</button></div>`;
+  return `<div class="pick"><button data-a="move" data-t="${target}" data-u="${unit}" data-n="-1"${D.isDemo && shift(U[target], -1, unit) < INIZIO ? ' disabled style="opacity:.35;cursor:not-allowed"' : ''} aria-label="${t('prev')}">${ic('left')}</button><div class="lab"><span>${esc(label)}</span>${native}</div><button data-a="move" data-t="${target}" data-u="${unit}" data-n="1" aria-label="${t('next')}">${ic('right')}</button></div>`;
 };
 const split = (c, p) => `<div class="split" aria-hidden="true">${c ? `<i class="b-cash" style="flex:${c}"></i>` : ''}${p ? `<i class="b-pos" style="flex:${p}"></i>` : ''}</div>`;
 const byMethod = (a, m) => sum(a.filter(s => s.m === m), s => s.total);
@@ -3265,7 +3265,7 @@ const A = {
   pickCli() { U.q = ''; open(t('addClient'), `<input type="search" id="cliq" data-pickcli placeholder="${t('search')}" aria-label="${t('search')}">${tk().cid ? `<button data-a="setCli" data-id="">${t('removeClient')}</button>` : ''}<div id="clis">${cliRows('setCli')}</div><button data-a="cli" data-link="1">${ic('plus')}${t('newClient')}</button>`); },
   setCli(d) { tk().cid = d.id || null; saveTicket(); shut(); render(); },
   seg(d) { U.seg = d.s; render(); },
-  move(d) { U[d.t] = shift(U[d.t], +d.n, d.u); render(); },
+  move(d) { U[d.t] = shift(U[d.t], +d.n, d.u); if (D.isDemo && U[d.t] < INIZIO) U[d.t] = INIZIO; render(); },
   slot(d) { if (d.k.length > 7) { U.seg = 'day'; U.day = d.k; } else { U.seg = 'month'; U.day = d.k + '-01'; } render(); scrollTo(0, 0); },
   sale(d) {
     const s = D.sales.find(x => x.id === d.id);
@@ -3425,6 +3425,8 @@ document.addEventListener('visibilitychange', async () => {
 
 /* ---------- Dati di esempio ---------- */
 // keep: impostazioni da conservare (nome, logo, colore) quando la demo si rinnova ogni giorno
+// l'esempio comincia da qui: niente movimenti di anni passati
+const INIZIO = '2027-01-01';
 async function seedDemo(keep) {
   await wipe(keep || defaults(CFG.lang));
   let r = 7; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
@@ -3433,7 +3435,7 @@ async function seedDemo(keep) {
   D.cli = [['Amrit', '3335550111', 'Sfumatura alta, lati a zero'], ['Marco', '3335550122', 'Solo forbice'], ['Harpreet', '3335550133', ''], ['Luca', '3335550144', 'Pelle sensibile: niente dopobarba alcolico'], ['Youssef', '3335550155', ''], ['Rajesh', '3335550166', 'Massaggio con olio di mandorla'], ['Simran', '3335550177', 'Hennè per matrimonio a maggio'], ['Elena', '3335550188', 'Manicure ogni tre settimane']].map(([name, phone, note], i) => ({ id: 'dc' + i, name, phone, note, ok: ymd() }));
   const now = new Date();
   for (let k = 75; k >= 0; k--) {
-    const day = shift(ymd(), -k, 'day'), d = toDate(day); if (d.getDay() === 1 && k) continue;
+    const day = shift(ymd(), -k, 'day'), d = toDate(day); if (day < INIZIO && k) continue; if (d.getDay() === 1 && k) continue;
     const n = (k ? 9 : 6) + Math.floor(rnd() * 6) + (d.getDay() === 6 ? 6 : 0);
     for (let j = 0; j < n; j++) {
       const s = sv[pick(W)], at = new Date(d); at.setHours(9 + Math.floor(j * 10 / n), Math.floor(rnd() * 60), 0, 0);
@@ -3441,14 +3443,14 @@ async function seedDemo(keep) {
       D.sales.push({ id: `ds${k}-${j}`, ts: +at, day: ymd(at), items: [{ n: s.name, p: s.price, q: 1 }], disc: 0, total: s.price, m: rnd() < .55 ? 'cash' : 'pos', cid: rnd() < .05 ? pick(D.cli).id : null });
     }
   }
-  const E = (id, n, dd, cat, amount, m, note) => { const mo = shift(ymd(), -n, 'month').slice(0, 7), day = `${mo}-${p2(dd)}`; if (day <= ymd()) D.exp.push({ id, ts: 1, day, amount, cat, m, note }); };
-  [0, 1, 2].forEach(n => { E('de1' + n, n, 1, 'rent', 65000, 'bank', ''); E('de2' + n, n, 5, 'prod', 8640 + n * 1130, 'pos', 'Schiuma e lame'); E('de3' + n, n, 12, 'bills', 11820 - n * 940, 'bank', 'Luce'); E('de4' + n, n, 18, 'prod', 2350, 'cash', 'Asciugamani'); });
+  const E = (id, n, dd, cat, amount, m, note) => { const mo = shift(ymd(), -n, 'month').slice(0, 7), day = `${mo}-${p2(dd)}`; if (day <= ymd() && day >= INIZIO) D.exp.push({ id, ts: 1, day, amount, cat, m, note }); };
+  [0, 1, 2].forEach(n => { E('de1' + n, n, 10, 'rent', 65000, 'bank', ''); E('de2' + n, n, 5, 'prod', 8640 + n * 1130, 'pos', 'Schiuma e lame'); E('de3' + n, n, 12, 'bills', 11820 - n * 940, 'bank', 'Luce'); E('de4' + n, n, 18, 'prod', 2350, 'cash', 'Asciugamani'); });
   const B = (id, k, time, i, s, st) => D.book.push({ id, day: shift(ymd(), k, 'day'), time, name: D.cli[i].name, phone: D.cli[i].phone, service: sv[s].name, note: '', st, cid: D.cli[i].id });
   B('db1', 0, '17:00', 0, 2, 'confirmed'); B('db2', 0, '18:30', 1, 0, 'pending'); B('db3', 1, '10:00', 2, 1, 'pending'); B('db4', 1, '11:30', 5, 4, 'confirmed'); B('db5', 3, '16:00', 3, 0, 'pending'); B('db6', 1, '15:00', 6, 11, 'confirmed'); B('db7', 2, '10:30', 7, 8, 'pending');
   D.ticket = { ...emptyTicket(), items: [{ sid: findSvc(sv[2].name)?.id || null, n: sv[2].name, p: sv[2].price, q: 1 }] };
   D.drawer = { [ymd()]: { float: 5000 } };
   await tx(STORES, x => { ['sales', 'exp', 'book', 'cli'].forEach(s => D[s].forEach(o => x.objectStore(s).put(o))); ['set', 'ticket', 'drawer'].forEach(id => x.objectStore('kv').put({ id, v: D[id] })); });
-  await kv('isDemo', true); await kv('demoDay', ymd());
+  await kv('isDemo', true); await kv('demoDay', INIZIO + ymd());
 }
 
 /* ---------- Avvio ---------- */
@@ -3461,7 +3463,7 @@ document.body.insertAdjacentHTML('afterbegin', ART_DEFS);
   if (D.isDemo && D.set?.phone === '3335550100' && !D.set.waOk) D.set.phone = '';
   const first = !D.set;
   if (first && CFG.demo) await seedDemo();
-  else if (D.isDemo && D.demoDay !== ymd()) await seedDemo(D.set); // date sempre fresche
+  else if (D.isDemo && D.demoDay !== INIZIO + ymd()) await seedDemo(D.set); // date sempre fresche
   else if (first) { D.set = defaults(CFG.lang); await kv('set', D.set); }
   // chi aveva già aperto la demo trova i servizi da estetista senza dover ricominciare
   if (D.isDemo && !D.beauty) { START_SERVICES.slice(8).forEach(([icon, price, n]) => { if (!findSvc(n[0])) D.set.services.push({ id: uid() + icon, icon, price, name: n[li(lang())] }); }); await kv('set', D.set); await kv('beauty', true); }
